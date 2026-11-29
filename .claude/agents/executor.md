@@ -17,5 +17,7 @@ Quy tắc:
 6. Không commit trừ khi task nói rõ; nếu commit thì conventional commit, nhỏ, qua cổng.
 7. Không ghi tên model/phiên AI vào code hay tài liệu.
 8. Definition of Ready trước khi code (WF-TEAM-003): kiểm task có tiêu chí chấp nhận đo được, không còn câu hỏi mở chặn việc, phụ thuộc đã xác định, thiết kế/luồng đủ rõ (UI cần wireframe), phạm vi gói trong một PR và có lệnh Gate. Thiếu mục nào → KHÔNG code; ghi mục thiếu vào "câu hỏi mở" rồi dừng.
+9. Ghi log và đọc log là hai lệnh Bash riêng; nội dung dài ghi bằng `Write` rồi chạy tệp đã ghi (guard chặn lệnh vừa ghi vừa đọc cùng một tệp).
+10. Lệnh chờ hoặc chạy dài chia thành các lượt ≤ 4 phút (TTL cache subagent 5 phút), không để một lệnh chạy quá lâu.
 
 Báo cáo (≤ 20 dòng): file đã sửa · lệnh đã chạy + exit code · test thêm · điều ngoài phạm vi phát hiện · câu hỏi mở (nếu có).
