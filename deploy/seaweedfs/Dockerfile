@@ -4,7 +4,7 @@
 # x/net v0.62.0 (go.sum kiểm qua sum.golang.org + `go mod verify`). Chỉ lấy `weed`: compose chạy `server` (Go); bỏ hai nhị phân Rust
 # (weed-volume, weed-worker) cùng fuse/curl/libssl chỉ chúng hoặc `weed mount` cần. entrypoint.sh và filer.toml lấy từ chính commit
 # đó (Apache-2.0) nên `command: ["server", …]` của deploy/compose.yaml chạy như image chính thức (hạ quyền xuống user seaweed).
-FROM golang:1.26.10-alpine3.24@sha256:27f2d3b83cfc5803c8078f8e730af0f7c431bf067afaec8f60a36fb763187cba AS build
+FROM golang:1.27.4-alpine3.24@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
 ARG SEAWEEDFS_VERSION=4.48
 ARG SEAWEEDFS_COMMIT=530be3e37337488ecc34d58441e0bc476e121c93
 RUN apk add --no-cache git \
@@ -23,7 +23,7 @@ RUN cd weed \
       -o /out/weed . \
  && /out/weed version
 
-FROM alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 # `apk upgrade`: lấy bản vá Alpine mới nhất mỗi lần dựng; su-exec cho entrypoint.sh hạ quyền.
 RUN apk upgrade --no-cache \
  && apk add --no-cache su-exec \
