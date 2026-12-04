@@ -3,7 +3,7 @@
 # Digest base hiện tại (D-157) chưa có evidence cục bộ — bằng chứng quét là job CI `image-scan (node-base)` trên main.
 # Kiểm startup/PWA/shutdown ở docs/ops/evidence/local-images-2026-11-01.json; chưa triển khai production.
 # Base: node 24.22.3 (khớp .nvmrc), Debian trixie slim; digest kiểm SHA-256 manifest và kéo/chạy qua mirror.gcr.io 2026-11-01 (D-139); đổi digest 2026-11-05 lấy apt 3.0.4 (CVE-2026-109518, D-157); nâng Node 24.22.3 2026-11-19 vá 7 CVE High (D-172).
-FROM node:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3fc99615654f124a0 AS prepared
+FROM node:26.13.0-trixie-slim@sha256:5adad64f9a1fca2d51972caa65983634c8a774eb300d72b20f7f2a0f60368072 AS prepared
 WORKDIR /app
 # D-171 (2026-11-17): lấy bản vá Debian trixie khi upstream chưa dựng lại digest (zlib1g deb13u1, CVE-2026-76844/85091);
 # gỡ bước này khi đổi sang digest upstream đã có bản vá (như D-157).
