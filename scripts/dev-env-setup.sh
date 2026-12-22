@@ -6,10 +6,10 @@
 # Dùng cho container phát triển/agent (Ubuntu 24.04 x86_64). CI dùng setup-node + service container.
 set -euo pipefail
 
-NODE_VERSION="24.22.3"
-# nodejs.org/dist/v24.22.3/SHASUMS256.txt — linux-x64.tar.xz, verified 2026-11-19.
-NODE_SHA256="4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb"
-PNPM_VERSION="12.16.1"
+NODE_VERSION="24.24.0"
+# nodejs.org/dist/v24.24.0/SHASUMS256.txt — linux-x64.tar.xz, verified 2026-12-23.
+NODE_SHA256="e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17"
+PNPM_VERSION="12.28.0"
 WEED_VERSION="4.48"
 WEED_SHA256="4a7d108384d044d95212d1342cdda9533fa55842c1c9b41f606ca3c8a9561124"
 # gitleaks (quét log CI tìm bí mật — SEC-SECRET-007): binary linux_x64 từ GitHub release, kiểm SHA-256 (checksums.txt của release v8.30.1).

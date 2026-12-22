@@ -1,7 +1,7 @@
 ---
 title: Danh sách phụ thuộc có hạn và gia hạn
 kind: handover
-updated: 2026-10-25
+updated: 2026-12-23
 ---
 
 # Phụ thuộc có hạn (PM-HANDOVER-009)
@@ -14,9 +14,10 @@ updated: 2026-10-25
 | Mục | Loại | Hết hạn | Chủ gia hạn (vai trò) | Gia hạn bằng | Ghi chú |
 |---|---|---|---|---|---|
 | `apps/web/public/.well-known/security.txt` (Expires) | khai báo bảo mật | 2027-10-24 | Tech Lead | sửa `Expires` (≤ 1 năm) | RFC 9116; test community-files cũng nhắc |
-| Ngoại lệ giấy phép `@img/sharp-libvips-linux-x64` | ngoại lệ có hạn | 2026-12-31 | Tech Lead | rà lại `license-policy.json` | D-061, D-114 |
+| Ngoại lệ giấy phép `@img/sharp-libvips-linux-x64` | ngoại lệ có hạn | 2027-06-30 | Tech Lead | rà lại `license-policy.json` | D-061, D-114; chủ dự án gia hạn 2026-12-23 |
+| Ngoại lệ giấy phép `node` | ngoại lệ có hạn | 2027-06-23 | Tech Lead | rà lại `license-policy.json` | MIT, trình quét không nhận; chủ dự án xác nhận 2026-12-23 |
 | Ngoại lệ giấy phép `parse-cache-control` | ngoại lệ có hạn | 2027-04-18 | Tech Lead | rà lại `license-policy.json` | D-068 |
-| Luật bỏ qua grype (`.grype.yaml`) | ngoại lệ có hạn | — | Tech Lead | `scripts/grype-ignore-check.mjs` tự đỏ khi quá hạn | hạn từng luật trong tệp |
+| Luật bỏ qua grype (`.grype.yaml`) | ngoại lệ có hạn | — | Tech Lead | `scripts/grype-ignore-check.mjs` tự đỏ khi quá hạn | hiện không còn luật nào, tệp đã gỡ 2026-12-23 |
 | Tên miền (`HM_DOMAIN`, `HM_FILES_DOMAIN`) | tên miền | — | chủ dự án | nhà đăng ký (chưa mua) | bật tự gia hạn khi mua |
 | Chứng chỉ TLS (Let's Encrypt qua Caddy) | chứng chỉ | — | vận hành | Caddy tự gia hạn (bằng chứng: log Caddy khi có VPS) | chưa có tên miền |
 | VPS tại Việt Nam | gói dịch vụ | — | chủ dự án | nhà cung cấp (chưa chọn) | |

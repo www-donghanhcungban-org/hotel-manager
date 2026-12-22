@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parse, parseAllDocuments } from "yaml";
 import { deployFiles, findUnpinned } from "./check-image-pins.mjs";
-import { checkGrypeIgnore, dayNumber, parseGrypeIgnore, parseTracked } from "./grype-ignore-check.mjs";
+import { checkGrypeIgnore, dayNumber, main, parseGrypeIgnore, parseTracked } from "./grype-ignore-check.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
@@ -218,14 +218,15 @@ describe("supply-chain.yml (BASE-DEP-009, OPS-MAINT-004, CMP-LIC-003/004)", () =
         .join("\n"),
     );
     expect(bases[0]).toBe(bases[1]);
-    expect(bases[0]).toContain("corepack prepare pnpm@12.16.1 --activate");
+    expect(bases[0]).toContain("corepack prepare pnpm@12.28.0 --activate");
     expect(bases[0]).toContain(
       "rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx",
     );
     expect(bases[0]).toContain("FROM scratch AS base\nCOPY --from=prepared / /");
     expect(bases[0]).toContain("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin");
     expect(bases[0]).toContain(`NODE_VERSION=${read(".nvmrc").trim()}`);
-    expect(bases[0]).toContain("YARN_VERSION=1.22.22");
+    expect(bases[0]).toContain("rm -rf /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg");
+    expect(bases[0]).not.toContain("YARN_VERSION");
     expect(bases[0]).toContain('ENTRYPOINT ["docker-entrypoint.sh"]');
     expect(bases[0]).toContain('CMD ["node"]');
     expect(bases[0]).not.toContain("rm -rf /usr/local/include/node");
@@ -252,7 +253,7 @@ describe("supply-chain.yml (BASE-DEP-009, OPS-MAINT-004, CMP-LIC-003/004)", () =
     const sum = read("deploy/caddy/go.sum");
     for (const pin of [
       "github.com/go-jose/go-jose/v4 v4.1.6",
-      "golang.org/x/net v0.62.0",
+      "golang.org/x/net v0.64.0",
       "github.com/go-chi/chi/v5 v5.4.0",
       "github.com/klauspost/compress v1.20.2",
     ]) {
@@ -266,9 +267,9 @@ describe("supply-chain.yml (BASE-DEP-009, OPS-MAINT-004, CMP-LIC-003/004)", () =
       ).toBe(true);
     }
     expect(mod).toContain("require github.com/caddyserver/caddy/v2 v2.11.7");
-    expect(mod).toMatch(/^go 1\.26\.10$/m);
+    expect(mod).toMatch(/^go 1\.26\.12$/m);
     const seaweed = read("deploy/seaweedfs/Dockerfile");
-    expect(seaweed).toContain("golang.org/x/net@v0.62.0");
+    expect(seaweed).toContain("golang.org/x/net@v0.64.0");
     expect(seaweed).toContain("github.com/go-jose/go-jose/v4@v4.1.6");
     expect(seaweed).toContain("github.com/klauspost/compress@v1.20.2");
     expect(seaweed).toContain("github.com/andybalholm/brotli@v1.2.7");
@@ -276,7 +277,7 @@ describe("supply-chain.yml (BASE-DEP-009, OPS-MAINT-004, CMP-LIC-003/004)", () =
     expect(seaweed).toContain("&& go mod verify");
     expect(seaweed).toMatch(/^ARG SEAWEEDFS_VERSION=4\.48$/m);
     for (const path of ["deploy/caddy/Dockerfile", "deploy/seaweedfs/Dockerfile"])
-      expect(read(path), path).toMatch(/^FROM golang:1\.26\.10-alpine3\.24@sha256:[a-f0-9]{64} AS build$/m);
+      expect(read(path), path).toMatch(/^FROM golang:1\.26\.12-alpine3\.24@sha256:[a-f0-9]{64} AS build$/m);
   });
   it("matrix image khớp deploy/: mọi image ngoài đều được quét, không quét image không dùng", () => {
     const deployRefs = new Set();
@@ -415,13 +416,14 @@ describe("tài liệu chính sách", () => {
 
 // ---------------------------------------------------------------- .grype.yaml: ngoại lệ có hạn (VULN-SLA.md)
 describe(".grype.yaml: bỏ qua lỗ hổng chỉ khi có hạn, có theo dõi, đúng gói/phiên bản", () => {
-  const cfg = yml(".grype.yaml");
-  const rules = cfg.ignore;
+  // Không có tệp = không có ngoại lệ; có tệp thì phải có ít nhất một luật.
+  const hasFile = existsSync(join(ROOT, ".grype.yaml"));
+  const rules = hasFile ? yml(".grype.yaml").ignore : [];
   const sla = read("docs/ops/VULN-SLA.md");
   const dueOf = (r) => /hạn rà lại: (\d{4}-\d{2}-\d{2})/.exec(r.reason ?? "")?.[1];
 
   it("mỗi luật: đúng một mã, gói + phiên bản + loại cụ thể, không bỏ qua cả gói", () => {
-    expect(Array.isArray(rules) && rules.length > 0).toBe(true);
+    expect(Array.isArray(rules) && (!hasFile || rules.length > 0)).toBe(true);
     for (const r of rules) {
       expect(r.vulnerability, JSON.stringify(r)).toMatch(
         /^(GO-\d{4}-\d+|CVE-\d{4}-\d+|GHSA(-[a-z0-9]{4}){3})$/,
@@ -443,15 +445,13 @@ describe(".grype.yaml: bỏ qua lỗ hổng chỉ khi có hạn, có theo dõi, 
     }
   });
   it("bộ đọc của grype-ignore-check khớp parser YAML thật trên .grype.yaml", () => {
-    expect(parseGrypeIgnore(read(".grype.yaml"))).toEqual(rules);
+    if (hasFile) expect(parseGrypeIgnore(read(".grype.yaml"))).toEqual(rules);
   });
   it("mọi mã được bỏ qua đều nằm ở bảng Theo dõi của VULN-SLA.md", () => {
     const tracked = parseTracked(sla);
     for (const r of rules)
       expect(tracked.has(r.vulnerability), `${r.vulnerability} chưa có trong bảng Theo dõi`).toBe(true);
-    // Mức đọc được từ bảng (cơ sở của trần 7 ngày cho Critical). Luật Critical cuối (brotli, GO-2026-6612) đã gỡ khi tự dựng
-    // caddy/seaweedfs (D-110) — bảng hiện chỉ còn High.
-    expect(tracked.get("GHSA-mrhx-c7xc-m3w5")).toBe("high");
+    // Mức đọc được từ bảng là cơ sở của trần 7 ngày cho Critical.
     for (const [id, level] of tracked) expect(["critical", "high"], id).toContain(level);
   });
   it("workflow không nới: cutoff high, only-fixed, fail-build; không có grype-config/continue-on-error", () => {
@@ -549,6 +549,10 @@ describe("scripts/grype-ignore-check.mjs (D-067): kiểm hạn ngoại lệ gryp
     expect(run([rule("GO-2026-2001", "2026-10-25")], "18/10/2026")[0]).toMatch(/--today không hợp lệ/);
     expect(run([], "2026-10-18")[0]).toMatch(/không có luật ignore/);
   });
+  it("thiếu .grype.yaml mặc định → 0 luật; `--config` trỏ tệp không có → lỗi", () => {
+    if (!existsSync(join(ROOT, ".grype.yaml"))) expect(main([])).toBe(0);
+    expect(main(["--config", "khong-co.yaml"])).toBe(1);
+  });
   it("bộ đọc từ chối dòng lạ thay vì đoán; dayNumber loại ngày không có thật", () => {
     expect(() =>
       parseGrypeIgnore("ignore:\n  - vulnerability: GO-2026-1\n    mat-ma: x: y: z\n    ???\n"),
@@ -584,6 +588,8 @@ describe("pnpm overrides — bản vá cho phụ thuộc gián tiếp (grype --o
     ["uuid", "uuid@<11.1.1", "11.1.1", "GHSA-w5hq-g745-h8pq"],
     ["body-parser", "body-parser@<1.20.9", "1.20.9", "GHSA-27r3-jxmh-p828"],
     ["fast-uri", "fast-uri@>=3.0.0 <3.1.9", "3.1.9", "GHSA-w74x-v6f9-j3xg"],
+    ["vite", "vite@>=8.3.0 <8.3.7", "8.3.7", "GHSA-p4f5-76q4-ffq7"],
+    ["chromium-bidi", "puppeteer-core@24.43.1>chromium-bidi", "157.0.8090-0", "GHSA-mrhx-c7xc-m3w5"],
   ];
   for (const [name, selector, fixed, ghsa] of cases) {
     it(`${name}: override ghim ${fixed} (${ghsa}) và lockfile chỉ còn bản đã vá`, () => {
@@ -594,25 +600,26 @@ describe("pnpm overrides — bản vá cho phụ thuộc gián tiếp (grype --o
     });
   }
   it("Serwist: vá glob/minimatch trong cây mới, giữ minimatch API cũ của công cụ khác", () => {
-    expect(overrides["@serwist/build>glob"]).toBe("14.0.2");
-    expect(overrides["glob@>=14.0.2>minimatch"]).toBe("11.0.1");
+    expect(overrides["@serwist/build>glob"]).toBe("14.0.6");
+    expect(overrides["glob@>=14.0.2>minimatch"]).toBe("11.0.8");
     const lock = parseAllDocuments(read("pnpm-lock.yaml"))
       .map((d) => d.toJS())
       .find((d) => Object.keys(d?.snapshots ?? {}).some((k) => k.startsWith("@serwist/build@")));
     const serwist = Object.entries(lock.snapshots).filter(([k]) => k.startsWith("@serwist/build@"));
     expect(serwist.length).toBeGreaterThan(0);
-    for (const [, snapshot] of serwist) expect(snapshot.dependencies.glob).toBe("14.0.2");
-    expect(lock.snapshots["glob@14.0.2"].dependencies.minimatch).toBe("11.0.1");
+    for (const [, snapshot] of serwist) expect(snapshot.dependencies.glob).toBe("14.0.6");
+    expect(lock.snapshots["glob@14.0.6"].dependencies.minimatch).toBe("11.0.8");
     expect(versionsOf("glob")).not.toContain("13.0.6");
-    expect(versionsOf("minimatch")).toContain("11.0.1");
+    expect(versionsOf("minimatch")).toContain("11.0.8");
     expect(versionsOf("minimatch")).not.toContain("10.2.6");
     // Spectral/rimraf vẫn dùng minimatch 3.x với API CommonJS callable; không ép qua major 11.
     expect(versionsOf("minimatch").some((v) => v.startsWith("3."))).toBe(true);
   });
-  // zod: chỉ ghim dải 4.x (dep-audit, GHSA-mrhx-c7xc-m3w5) — zod@3.x của gói khác giữ nguyên nên không so toàn bộ phiên bản.
+  // zod: mọi bản trong lockfile phải là 4.x đã vá (GHSA-mrhx-c7xc-m3w5); zod 3 không có bản vá.
   it("zod: override ghim 4.6.7 cho 4.x < 4.6.6 (GHSA-mrhx-c7xc-m3w5), lockfile không còn 4.x chưa vá", () => {
     expect(overrides["zod@>=4.0.0 <4.6.6"]).toBe("4.6.7");
-    const v4 = versionsOf("zod").filter((v) => v.startsWith("4."));
+    const v4 = versionsOf("zod");
+    expect(v4.filter((v) => !v.startsWith("4."))).toEqual([]);
     expect(v4.length).toBeGreaterThan(0);
     for (const v of v4) {
       const [, mi, pa] = v.split(".").map(Number);

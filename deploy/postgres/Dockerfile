@@ -4,6 +4,6 @@ FROM postgres:17.11-trixie@sha256:748a18a54d3842d43bc156f0840d78029b8d349e0feca9
 # D-171 (2026-11-17): `apt-get upgrade` lấy bản vá Debian khi upstream chưa dựng lại digest (zlib1g deb13u1).
 RUN apt-get update \
  && apt-get -y upgrade --no-install-recommends \
- && apt-get install -y --no-install-recommends "pgbackrest=2.59.3-*" \
+ && apt-get install -y --no-install-recommends "pgbackrest=2.60.2-*" \
  && rm -rf /var/lib/apt/lists/* \
  && install -d -o postgres -g postgres -m 0750 /var/log/pgbackrest /var/spool/pgbackrest /tmp/pgbackrest
