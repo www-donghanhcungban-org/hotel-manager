@@ -41,6 +41,10 @@ Nguồn: [glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
 Node 24.22.3 ghim lại digest theo [chỉ mục phát hành Node](https://nodejs.org/dist/index.json); pnpm 12.16.1 cùng major vá undici bootstrap 6.29.1
 (đối chiếu tarball chính thức của registry npm). `pnpm audit` gồm dev vẫn đỏ, ghi rõ phạm vi thay vì khai toàn bộ phụ thuộc sạch.
 
+2026-12-23, image nền: quét ở CI (PR #191) báo các mục High đã có bản vá. Node 24.24.0 vá CVE-2026-143941/143942/143943/143948;
+pnpm 12.28.0 đóng kèm `tar` 8.1.3 thay 7.5.22 (đối chiếu tarball chính thức của registry npm); Caddy và SeaweedFS dựng bằng Go 1.26.12 và
+`golang.org/x/net` v0.64.0, vá GO-2026-7037/7051/7052. Không thêm ignore, không đổi ngưỡng.
+
 ## Theo dõi (lỗ hổng chưa có bản sửa)
 
 2026-11-01 (D-150): [GHSA-mgcc-cww5-fp2q](https://github.com/go-jose/go-jose/security/advisories/GHSA-mgcc-cww5-fp2q) có bản vá go-jose/v4 v4.1.6; Caddy/SeaweedFS pin lại module từ4.1.5/4.1.4 mà giữ tag/commit upstream và Go compiler. Caddy còn liên kết go-jose/v3 v3.0.5 qua caddypki/smallstep/go.step.sm/crypto/jose; advisory ghi v3 chưa có patch. Full scan còn GHSA-mgcc-cww5-fp2q (High), [GHSA-4w3g-jfj2-cw2q](https://github.com/go-jose/go-jose/security/advisories/GHSA-4w3g-jfj2-cw2q) và [GHSA-vvm8-gf78-28g4](https://github.com/go-jose/go-jose/security/advisories/GHSA-vvm8-gf78-28g4) (đều Medium) ởv3.0.5, đều not-fixed. Theo dõi mỗi tuần, rà lại2026-11-08, không thêm ignore. Đây là phát hiện mức module; chưa chứng minh đường khai thác trên cấu hình deploy và không khai toàn bộ runtime sạch.
