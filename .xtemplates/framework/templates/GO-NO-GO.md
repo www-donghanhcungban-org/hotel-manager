@@ -1,7 +1,7 @@
 ---
 title: Mẫu GO-NO-GO
 kind: template
-updated: 2026-11-17
+updated: 2026-12-19
 ---
 
 # Mẫu GO-NO-GO.md — báo cáo phát hành
@@ -55,7 +55,7 @@ subject: digest <64 hex — chỉ khi khai `release_artifacts`>
 | 17 | SHOULD | Tài liệu khớp code (README, PROJECT, ADR không lỗi thời) | | | review <ngày> | |
 | 18 | BLOCKER | Mọi đề xuất "Khi chạy thật" (dịch vụ thay phần tự host) đã được chủ dự án quyết: chuyển (khoá/tài khoản đã cấu hình qua secret store) hoặc giữ tự host (có người vận hành, backup) | | | `python3 .xtemplates/scripts/xt.py release-check --json` hàng `prod_switch` PASS (N/A liệt kê D-NNN chờ và file); quyết ghi bằng `loop decide-prod --ref D-NNN` (luật: `LOOP-STOP-020`) | |
 | 19 | NICE | Tối ưu mã nguồn: dead code/dependency thừa đã rà | | | knip/depcheck output | |
-| 20 | BLOCKER (M/L) · SHOULD (S) | **Người** đã dùng thử luồng chính trên bản ứng viên và đọc SPEC (ca biên) + `THREAT-MODEL.md` — xác nhận spec, UX, bảo mật một lần tại đây, không ở giữa `/complete` (ADR-0048); máy không điền được | — | real-path | <bản/URL đã thử, ngày> | <tên · ngày — bắt buộc> |
+| 20 | BLOCKER (M/L) · SHOULD (S) | Người dùng thử luồng chính trên ứng viên, đọc SPEC (ca biên) và `THREAT-MODEL.md` (ADR-0048). Khi người chưa ghi kết quả, `release-sign` ở M/L có thể ghi kết quả mô phỏng theo quyết định D-NNN của dự án. | — | real-path | <bản/URL đã thử, ngày> | <tên · ngày — bắt buộc> |
 | 21 | <mức> | <mục đặc thù hồ sơ/ngành> | | | | |
 
 ## 2b. Bằng chứng chưa chứng minh (bắt buộc ghi, kể cả khi GO)
@@ -67,6 +67,12 @@ Những gì cổng xanh **không** chứng minh — để người ký biết m�
 ## 2c. Chế độ delta (bản chỉ tối ưu — ADR-0048)
 Bản phát hành **chỉ tối ưu**: chỉ task của `/optimize`, diff không chạm manifest/lockfile/migration/schema/hạ tầng (`git diff --stat`), không đổi hành vi, `docs/autopilot/PERF-LOG.md` có dòng giữ, bộ test tương đương xanh. Giữ dòng 1, 2, 4, 5, 12, 20, §2b (lab đo — field chưa) và mục 1; thay phần còn lại bằng bảng trước/sau từ `PERF-LOG.md` (chỉ số · nguồn `perf`/`FIELD-<ngày>` · trước · sau · `perf compare`); dòng khác ghi "không đổi so với GO/NO-GO <ngày>". `release-check` vẫn chạy đủ; người vẫn ký mục 5. Chạm mục nào ở trên, thêm cache/lưu tạm dữ liệu cá nhân (dòng 11), hoặc đổi hành vi → bảng đầy đủ.
 
+## 2d. Số đo đợt rà (bản có rà độc lập hoặc audit delta; chưa đo thì ghi `chưa đo (lý do)`, không ước)
+Mỗi đợt rà một dòng, số lấy từ báo cáo rà và sổ audit. Mục đích: biết đợt rà bắt được gì và tốn bao nhiêu, để chỉnh tần suất theo dữ liệu thay cho cảm tính; "bản sửa đã rà lại?" = bản sửa của phát hiện 🔴/🟠 có lượt rà độc lập riêng chưa.
+| Đợt rà | Phạm vi (commit) | Phát hiện thô | Xác nhận 🔴 / 🟠 / 🟢 | Bác | Bản sửa đã rà lại? | Phát hiện thêm khi rà lại bản sửa | Chi phí (USD, nhãn nguồn) | Lỗi lọt đã biết (`introduced_by`) |
+|---|---|---|---|---|---|---|---|---|
+| <vd: delta v<VERSION>> | `<SHA>…<SHA>` | | | | có / chưa | | | |
+
 ## 3. Bảng FAIL
 | # | Mức | Mục | Bằng chứng | Cách sửa đề xuất | Ticket / chủ / hạn (chỉ SHOULD) |
 |---|---|---|---|---|---|
@@ -77,6 +83,8 @@ Rủi ro còn lại được chấp nhận: <mục — người chấp nhận �
 Quyết định có hiệu lực chỉ là **dòng bảng mục 5** (tên + quyết định + ngày): NO-GO viết văn xuôi ở mục này không chặn phát hành — người từ chối điền dòng NO-GO ở mục 5 (AUD-HAR-348).
 
 ## 5. Ký (con người; agent chỉ khi xt.yaml khai `release_signoff: agent` và ký bằng `xt.py release-sign` — ADR-0074)
+Khi một cổng `attack`, `perf`, `migration_check`, `acceptance` hoặc `rollback` thực sự không áp dụng, người ký thêm một hàng vào bảng bên dưới, ghi ở ô vai trò `Miễn perf: <lý do cụ thể>` (thay `perf` bằng tên cổng), rồi ghi tên, GO và ngày. Chữ ký gắn với `subject` của ứng viên. Mỗi hàng chỉ miễn một cổng N/A. Kết quả FAIL vẫn chặn phát hành. Agent ký ở M/L phải có PASS ở cả năm cổng.
+
 | Vai trò | Tên | Quyết định | Ngày |
 |---|---|---|---|
 | Chủ sản phẩm | | GO / NO-GO | |

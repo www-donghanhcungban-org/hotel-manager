@@ -4,7 +4,7 @@ kind: profile
 slug: api-service
 prefix: PRF-API
 modules: [04-standards/*, 05-architecture/*, 08-backend/*, 09-database/*, 10-workflow/*, 11-autonomous-loop/*, 12-security/*, 14-testing-quality/*, 15-operations/*, 16-compliance-privacy/*, 17-product-project/*, 18-cross-cutting/*]
-updated: 2026-10-14
+updated: 2026-12-18
 ---
 
 # Hồ sơ: Backend / API / dịch vụ
@@ -46,7 +46,7 @@ Quy tắc chọn phiên bản (né `x.0.0` mới ra, ưu tiên LTS): xem [`../01
 
 | Thành phần | Mặc định | Phiên bản (xác minh 2026-10-13) | Thay thế + điều kiện |
 |---|---|---|---|
-| Ngôn ngữ/runtime | Python (đội data/AI) · Node.js LTS (đội JS) · Go (hiệu năng, binary tĩnh) | Python 3.14.8 (3.15.0 ra 2026-10-09 — khuyến nghị 3.14.x tới khi có 3.15.1); Node 24 LTS 24.21.0 (22 LTS tới 2027-04); Go 1.27.2 | Java/Spring Boot 4.1.1 khi doanh nghiệp đã chuẩn Java; .NET/Rust khi đội có sẵn |
+| Ngôn ngữ/runtime | Python (đội data/AI) · Node.js LTS (đội JS) · Go (hiệu năng, binary tĩnh) | Python 3.15.2 (2026-10-25; đã qua mốc 3.15.1 nên theo khuyến nghị cũ chuyển từ 3.14.x — 3.14.10 vẫn hỗ trợ tới 2030-10); Node 26 LTS từ 2026-10-28 hoặc 24 LTS 24.22.3 (Maintenance; 22 LTS tới 2027-04); Go 1.27.4 | Java/Spring Boot 4.1.3 (4.2.0 mới ra 2026-11-20, chờ bản vá đầu) khi doanh nghiệp đã chuẩn Java; .NET/Rust khi đội có sẵn |
 | Khung API | FastAPI (Py) · NestJS hoặc Hono/Fastify (TS) · net/http + chi (Go) | fastapi 0.143.0 (2026-10-08) · `@nestjs/core` 12.1.3 · hono 4.13.13 · fastify 5.12.6 | Django 5.2 LTS (5.2.18) khi cần admin/ORM đầy đủ; Django 6.1.2 không LTS |
 | Hợp đồng API | OpenAPI (sinh từ code có kiểm, hoặc contract-first) | OAS 3.2.1 (2026-09-10); tối thiểu 3.1 | gRPC/protobuf cho nội bộ hiệu năng cao; AsyncAPI cho event |
 | Định dạng lỗi | RFC 9457 `application/problem+json` | RFC 9457 (obsoletes 7807) | — (bắt buộc) |
@@ -67,7 +67,7 @@ Quy tắc chọn phiên bản (né `x.0.0` mới ra, ưu tiên LTS): xem [`../01
 - [ ] `PRF-API-002` **MUST** Mọi phản hồi lỗi 4xx/5xx theo RFC 9457 (`Content-Type: application/problem+json`, có `type`, `title`, `status`, `detail` không lộ stack/SQL). → Kiểm: contract test duyệt mọi endpoint, mọi mã lỗi: header đúng + schema Problem Details; test 500 giả lập không chứa stack trace. · Nguồn: RFC 9457 §3
 - [ ] `PRF-API-003` **MUST** Mọi route deny-by-default: route không cần xác thực phải nằm trong allowlist công khai có chủ sở hữu; phân quyền theo [`../08-backend/authn-authz.md`](../08-backend/authn-authz.md). → Kiểm: test "route-perms" liệt kê router lúc chạy, mọi route ngoài allowlist gọi không token → 401/403. · Nguồn: ASVS 5.0 V8 (Authorization)
 - [ ] `PRF-API-004` **MUST** Rate limit + quota theo client/tenant/IP ở edge hoặc middleware; vượt → 429 kèm `Retry-After`. → Kiểm: test integration bắn N+1 request trong cửa sổ → 429 + header `Retry-After`; cấu hình ngưỡng nằm trong repo. · Nguồn: ASVS 5.0 V2 (Validation & Business Logic — anti-automation)
-- [ ] `PRF-API-005` **MUST** Endpoint tạo side effect không lũy đẳng (thanh toán, tạo đơn, gửi tin) nhận `Idempotency-Key`; cùng key → cùng kết quả, một side effect. → Kiểm: test gửi 2 lần cùng key và body → 1 bản ghi, 2 phản hồi giống nhau; khác body cùng key → 422. · Nguồn: IETF draft-ietf-httpapi-idempotency-key-header-07 (2025-10-15, draft đã hết hạn — chuẩn de facto, chưa là RFC)
+- [ ] `PRF-API-005` **MUST** Endpoint tạo side effect không lũy đẳng (thanh toán, tạo đơn, gửi tin) nhận `Idempotency-Key`; cùng key → cùng kết quả, một side effect. → Kiểm: test gửi 2 lần cùng key và body → 1 bản ghi, 2 phản hồi giống nhau; khác body cùng key → 422. · Nguồn: IETF draft-ietf-httpapi-idempotency-key-header-09 (2026-11-21, bản nháp còn hiệu lực — chuẩn de facto, chưa là RFC)
 - [ ] `PRF-API-006` **MUST@M** Tách `/healthz` (liveness: tiến trình sống) và `/readyz` (readiness: DB/cache/queue sẵn sàng); orchestrator chỉ route traffic khi ready. → Kiểm: test Testcontainers tắt DB → `/readyz` 503, `/healthz` 200; manifest K8s/compose trỏ đúng 2 probe.
 - [ ] `PRF-API-007` **MUST** Graceful shutdown: nhận SIGTERM → ngừng nhận kết nối mới, đợi request đang chạy xong trong giới hạn, đóng pool DB, exit 0. → Kiểm: test gửi SIGTERM khi có request chậm đang chạy → request hoàn tất, exit code 0; `terminationGracePeriodSeconds` (hoặc tương đương) > timeout drain. · Nguồn: 12-factor IX (Disposability)
 - [ ] `PRF-API-008` **MUST** Cấu hình chỉ từ biến môi trường, không nhánh code theo tên môi trường; biến bắt buộc được validate lúc khởi động (fail-fast, in tên biến thiếu, không in giá trị). → Kiểm: khởi động thiếu biến bắt buộc → exit ≠ 0 và stderr nêu tên biến; test đọc cấu hình bằng schema (pydantic-settings/zod/envconfig). · Nguồn: 12-factor III (Config)
@@ -113,7 +113,7 @@ Quy tắc chọn phiên bản (né `x.0.0` mới ra, ưu tiên LTS): xem [`../01
 - OpenAPI Specification 3.2.1 (2026-09-10): <https://spec.openapis.org/oas/latest.html> — xác minh 2026-10-13
 - RFC 9457 Problem Details for HTTP APIs (obsoletes RFC 7807): <https://www.rfc-editor.org/info/rfc9457/> — xác minh 2026-10-13
 - RFC 8594 The Sunset HTTP Header Field (Informational, 05/2019): <https://www.rfc-editor.org/rfc/rfc8594> — xác minh 2026-10-13
-- draft-ietf-httpapi-idempotency-key-header-07 (2025-10-15; trạng thái Expired): <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/> — xác minh 2026-10-13
+- draft-ietf-httpapi-idempotency-key-header-09 (2026-11-21; trạng thái Active, hết hạn 2027-05-25): <https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/> — xác minh 2026-12-18
 - The Twelve-Factor App (III Config, IX Disposability): <https://12factor.net/> — xác minh 2026-10-13
 - OWASP ASVS 5.0 ("Bleeding Edge" 5.0.0, release GitHub 2026-09-03): <https://owasp.org/www-project-application-security-verification-standard/> — xác minh 2026-10-13
 - W3C Trace Context (Recommendation, 2021-11-23): <https://www.w3.org/TR/trace-context/> — xác minh 2026-10-13
