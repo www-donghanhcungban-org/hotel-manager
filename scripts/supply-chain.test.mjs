@@ -225,7 +225,8 @@ describe("supply-chain.yml (BASE-DEP-009, OPS-MAINT-004, CMP-LIC-003/004)", () =
     expect(bases[0]).toContain("FROM scratch AS base\nCOPY --from=prepared / /");
     expect(bases[0]).toContain("PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin");
     expect(bases[0]).toContain(`NODE_VERSION=${read(".nvmrc").trim()}`);
-    expect(bases[0]).toContain("YARN_VERSION=1.22.22");
+    expect(bases[0]).toContain("rm -rf /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg");
+    expect(bases[0]).not.toContain("YARN_VERSION");
     expect(bases[0]).toContain('ENTRYPOINT ["docker-entrypoint.sh"]');
     expect(bases[0]).toContain('CMD ["node"]');
     expect(bases[0]).not.toContain("rm -rf /usr/local/include/node");

@@ -19,13 +19,15 @@ RUN corepack prepare pnpm@12.28.0 --activate \
  && corepack enable pnpm \
  && pnpm --version \
  && test "$(pnpm --version)" = "12.28.0" \
- && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+ && rm -rf /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 # Gom filesystem đã chuẩn bị để bỏ cả bytes npm trong layer cũ, không chỉ thêm whiteout.
 # Giữ nguyên Node/pnpm, OS, thư viện và metadata của image Node đã ghim; không nới ngân sách 285 MB.
+# Yarn 1 của image Node không dùng ở đâu trong repo nên bỏ cùng npm (2026-12-23), bù phần Node 24.24.0 và pnpm 12.28.0 nặng thêm.
 FROM scratch AS base
 COPY --from=prepared / /
-ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NODE_VERSION=24.24.0 YARN_VERSION=1.22.22
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NODE_VERSION=24.24.0
 WORKDIR /app
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node"]
