@@ -54,11 +54,18 @@
   ],
   "sbom_exceptions": [
     {
+      "package": "node",
+      "license": "NOASSERTION",
+      "reason": "Node.js là MIT (tệp LICENSE của nodejs/node v24.24.0, tra 2026-12-23); syft nhận binary /usr/local/bin/node nhưng không gắn giấy phép. Bỏ Yarn làm tổng còn 99 thành phần nên một mục thiếu này kéo tỷ lệ xuống 98,99%",
+      "approved_by": "chủ dự án xác nhận 2026-12-23 (PR #191)",
+      "expires": "2027-06-23"
+    },
+    {
       "package": "@img/sharp-libvips-linux-x64",
       "license": "LGPL-3.0-or-later",
       "reason": "LGPL-3.0-or-later (giấy phép OSI, không phải source-available): liên kết động qua sharp của Next, không sửa thư viện, không phân phối bản sửa đổi; ghi công ở THIRD_PARTY_NOTICES.md — D-061, D-114",
-      "approved_by": "phiên chính D-114 (2026-10-25, AGENTS §5 — duyệt chuyên môn); chủ dự án chưa xác nhận riêng ngoại lệ này",
-      "expires": "2026-12-31"
+      "approved_by": "phiên chính D-114 (2026-10-25); chủ dự án xác nhận và gia hạn 2026-12-23 (PR #191)",
+      "expires": "2027-06-30"
     }
   ]
 }

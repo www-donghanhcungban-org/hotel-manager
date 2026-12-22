@@ -41,6 +41,10 @@ Nguồn: [glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
 Node 24.22.3 ghim lại digest theo [chỉ mục phát hành Node](https://nodejs.org/dist/index.json); pnpm 12.16.1 cùng major vá undici bootstrap 6.29.1
 (đối chiếu tarball chính thức của registry npm). `pnpm audit` gồm dev vẫn đỏ, ghi rõ phạm vi thay vì khai toàn bộ phụ thuộc sạch.
 
+2026-12-23, image nền: quét ở CI (PR #191) báo các mục High đã có bản vá. Node 24.24.0 vá CVE-2026-143941/143942/143943/143948;
+pnpm 12.28.0 đóng kèm `tar` 8.1.3 thay 7.5.22 (đối chiếu tarball chính thức của registry npm); Caddy và SeaweedFS dựng bằng Go 1.26.12 và
+`golang.org/x/net` v0.64.0, vá GO-2026-7037/7051/7052. Không thêm ignore, không đổi ngưỡng.
+
 ## Theo dõi (lỗ hổng chưa có bản sửa)
 
 2026-11-01 (D-150): [GHSA-mgcc-cww5-fp2q](https://github.com/go-jose/go-jose/security/advisories/GHSA-mgcc-cww5-fp2q) có bản vá go-jose/v4 v4.1.6; Caddy/SeaweedFS pin lại module từ4.1.5/4.1.4 mà giữ tag/commit upstream và Go compiler. Caddy còn liên kết go-jose/v3 v3.0.5 qua caddypki/smallstep/go.step.sm/crypto/jose; advisory ghi v3 chưa có patch. Full scan còn GHSA-mgcc-cww5-fp2q (High), [GHSA-4w3g-jfj2-cw2q](https://github.com/go-jose/go-jose/security/advisories/GHSA-4w3g-jfj2-cw2q) và [GHSA-vvm8-gf78-28g4](https://github.com/go-jose/go-jose/security/advisories/GHSA-vvm8-gf78-28g4) (đều Medium) ởv3.0.5, đều not-fixed. Theo dõi mỗi tuần, rà lại2026-11-08, không thêm ignore. Đây là phát hiện mức module; chưa chứng minh đường khai thác trên cấu hình deploy và không khai toàn bộ runtime sạch.
@@ -79,6 +83,8 @@ hoặc custom ignore. Cùng đúng hai image ID đã qua startup/readiness, asse
 Nguồn cấu hình artifact: [Next standalone](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
 
 
+2026-12-23: gỡ ngoại lệ cuối (GHSA-mrhx-c7xc-m3w5, `zod` 3.25.76). Override `chromium-bidi` 157.0.8090-0 dùng `zod` 4 nên lockfile
+không còn `zod` 3; giữ `@lhci/cli` 0.15.1, không kéo `sentry` giấy phép FSL (D-170). Bảng dưới hiện không có mục nào.
+
 | Image / gói | Mã (mức) | Sửa ở | Hạn rà lại | Giảm nhẹ / ghi chú |
 |---|---|---|---|---|
-| Phụ thuộc dev `zod` 3.25.76 (qua `@lhci/cli` → lighthouse → puppeteer-core → chromium-bidi) | GHSA-mrhx-c7xc-m3w5 (High) | zod 4.6.6 (đổi major) | 2026-12-17 | Chỉ chạy trong job `lighthouse` của CI, không vào bundle/production; zod 4.x của dự án đã ghim 4.6.7 (override). D-167 (rà 2026-11-07): `@lhci/cli` 0.16.0 (phát hành 2026-11-02) → chromium-bidi 157 khai zod ^4.6.5 (phân giải ≥ 4.6.7 nhờ override) — D-169: nâng ngày 2026-11-17. D-170 (thử 2026-11-17): 0.16.0 bỏ zod 3 nhưng lighthouse 13.x kéo `sentry@0.49.0` (FSL-1.1-Apache-2.0, source-available) ⇒ chưa nâng; chủ dự án chọn nhận FSL (ngoại lệ + ADR) hay thay Lighthouse CI |

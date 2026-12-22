@@ -64,7 +64,7 @@ Thứ tự đề xuất: **0 → A → B → C → D → E**. Bước sau phụ 
 
 ### A4. Duyệt ngoại lệ giấy phép — 1 mục
 `CMP-LIC-004`
-- `@img/sharp-libvips-linux-x64` dùng LGPL-3.0, liên kết động qua sharp của Next. Hạn ngoại lệ 2026-12-31.
+- `@img/sharp-libvips-linux-x64` dùng LGPL-3.0, liên kết động qua sharp của Next. Hạn ngoại lệ 2027-06-30 (chủ dự án gia hạn 2026-12-23).
 - Bạn chọn: **duyệt** (đề xuất: liên kết động, không sửa thư viện) hoặc **thay sharp**.
 - `parse-cache-control` (BSD, chỉ dùng trong CI) có hạn 2027-04-18, chỉ cần xác nhận.
 - **Rồi nhắn agent:** `Duyệt ngoại lệ LGPL sharp tới <ngày>; xác nhận parse-cache-control`.
