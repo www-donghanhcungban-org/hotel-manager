@@ -45,7 +45,7 @@ updated: 2026-11-01
 | PostgreSQL | 17.11 (image `postgres:17.11-trixie`) | (chưa xác minh) | EOL 2029-11-08 (nghiên cứu 2026-10-15) | (chưa xác minh) | dữ liệu nằm ở máy mình: `pg_dump`, bản sao lưu pgBackRest; không khoá nhà cung cấp |
 | Next.js | 16.4.5 | MIT | (chưa xác minh) | **bật mặc định** (`next telemetry status` = Enabled, kiểm 2026-10-16); `deploy/web.Dockerfile` đặt `NEXT_TELEMETRY_DISABLED=1`; build ở máy dev/CI chưa tắt | framework, không giữ dữ liệu; thay = viết lại lớp giao diện (logic nằm ở `packages/app`, `packages/domain`) |
 | React | 19.3.1 | MIT | (chưa xác minh) | (chưa xác minh) | như Next.js |
-| Better Auth | 1.7.9 | MIT | nhiều advisory năm 2026, chỉ bật plugin tối thiểu (RK-018, ADR-0002) | **tắt** (`telemetry: { enabled: false }` ở `packages/app/src/auth/auth.ts`) | tài khoản, phiên, 2FA nằm trong bảng Postgres của mình; thoát = đổi thư viện xác thực, giữ bảng `persons`/`memberships` |
+| Better Auth | 1.7.16 | MIT | nhiều advisory năm 2026, chỉ bật plugin tối thiểu (RK-018, ADR-0002) | **tắt** (`telemetry: { enabled: false }` ở `packages/app/src/auth/auth.ts`) | tài khoản, phiên, 2FA nằm trong bảng Postgres của mình; thoát = đổi thư viện xác thực, giữ bảng `persons`/`memberships` |
 | Kysely | 0.29.6 | MIT | 0.x, có thể đổi API; ghim minor (ADR-0001) | (chưa xác minh) | thư viện truy cập; SQL migration là SQL thuần |
 | pg | 8.23.1 | MIT | (chưa xác minh) | (chưa xác minh) | thư viện; không giữ dữ liệu |
 | pg-boss | 12.38.0 | MIT | (chưa xác minh) | (chưa xác minh) | hàng đợi nằm trong schema `pgboss` của Postgres mình; outbox là bảng riêng của sản phẩm |
@@ -54,6 +54,6 @@ updated: 2026-11-01
 | Serwist | 9.5.13 (`@serwist/turbopack` cùng bản) | MIT | (chưa xác minh) | (chưa xác minh) | service worker; bỏ = mất cài PWA/trang offline |
 | SeaweedFS | 4.48 | Apache-2.0 | (chưa xác minh) | (chưa xác minh) | S3 API chuẩn: đồng bộ ra ngoài bằng rclone (ADR-0002); không có S3 bucket replication API |
 | Caddy | 2.11.7 | Apache-2.0 | (chưa xác minh) | (chưa xác minh) | cấu hình `deploy/Caddyfile`; phương án thay: Traefik (MIT, ADR-0002) |
-| pgBackRest | 2.59.3 | MIT | người bảo trì duy nhất tuyên bố dừng 04–05/2026, sau đó nhiều công ty tài trợ; mức bền vững chưa xác minh | (chưa xác minh) | kho sao lưu mã hoá aes-256-cbc ở S3/SFTP khác máy; dự phòng WAL-G (Apache-2.0) |
+| pgBackRest | 2.60.2 | MIT | người bảo trì duy nhất tuyên bố dừng 04–05/2026, sau đó nhiều công ty tài trợ; mức bền vững chưa xác minh | (chưa xác minh) | kho sao lưu mã hoá aes-256-cbc ở S3/SFTP khác máy; dự phòng WAL-G (Apache-2.0) |
 | ClamAV (clamd) | chưa ghim (chưa dựng) | (chưa xác minh) | (chưa xác minh) | (chưa xác minh; `freshclam` có gửi dữ liệu ra ngoài hay không chưa xác minh — `docs/privacy/processors.md`) | không giữ dữ liệu của sản phẩm |
 | Docker Hub (kéo image) | image ghim digest (`scripts/check-image-pins.mjs`) | điều khoản dịch vụ (chưa xác minh) | quan sát 2026-10-16: giới hạn 100 yêu cầu/giờ/IP khi chưa đăng nhập (trả HTTP 429) | (chưa xác minh) | `mirror.gcr.io` và `public.ecr.aws` trả cùng digest cho `node:24.22.0-trixie-slim` (kiểm 2026-10-16) |

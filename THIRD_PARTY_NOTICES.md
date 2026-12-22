@@ -7,25 +7,25 @@ Tệp này **sinh tự động** bởi `node scripts/third-party-notices.mjs` t�
 
 | Gói | Phiên bản | Giấy phép | Nguồn |
 |---|---|---|---|
-| @better-auth/core | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
-| @better-auth/drizzle-adapter | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
-| @better-auth/kysely-adapter | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
-| @better-auth/memory-adapter | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
-| @better-auth/mongo-adapter | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
-| @better-auth/prisma-adapter | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
-| @better-auth/telemetry | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
+| @better-auth/core | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
+| @better-auth/drizzle-adapter | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
+| @better-auth/kysely-adapter | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
+| @better-auth/memory-adapter | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
+| @better-auth/mongo-adapter | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
+| @better-auth/prisma-adapter | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
+| @better-auth/telemetry | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
 | @better-auth/utils | 0.5.0 | MIT | https://github.com/better-auth/utils |
-| @better-fetch/fetch | 1.3.2 | MIT | https://github.com/better-auth/better-fetch |
+| @better-auth/utils | 0.5.1 | MIT | https://github.com/better-auth/utils |
+| @better-fetch/fetch | 1.3.3 | MIT | https://github.com/better-auth/better-fetch |
 | @img/colour | 1.1.0 | MIT | https://github.com/lovell/colour |
 | @img/sharp-libvips-linux-x64 | 1.3.4 | LGPL-3.0-or-later | https://github.com/lovell/sharp-libvips |
 | @img/sharp-linux-x64 | 0.35.5 | Apache-2.0 | https://github.com/lovell/sharp |
-| @isaacs/nonrecursive-glob-match | 1.0.3 | BlueOak-1.0.0 |  |
+| @isaacs/nonrecursive-glob-match | 1.1.9 | BlueOak-1.0.0 | https://github.com/isaacs/nonrecursive-glob-match |
 | @next/env | 16.4.5 | MIT | https://github.com/vercel/next.js |
 | @next/swc-linux-x64-gnu | 16.4.5 | MIT | https://github.com/vercel/next.js |
 | @noble/ciphers | 2.4.0 | MIT | https://github.com/paulmillr/noble-ciphers |
 | @noble/hashes | 2.4.0 | MIT | https://github.com/paulmillr/noble-hashes |
 | @opentelemetry/api | 1.9.1 | Apache-2.0 | open-telemetry/opentelemetry-js |
-| @opentelemetry/semantic-conventions | 1.43.0 | Apache-2.0 | open-telemetry/opentelemetry-js |
 | @playwright/test | 1.64.1 | Apache-2.0 | https://github.com/microsoft/playwright |
 | @serwist/build | 9.5.13 | MIT | https://github.com/serwist/serwist |
 | @serwist/turbopack | 9.5.13 | MIT | https://github.com/serwist/serwist |
@@ -41,8 +41,8 @@ Tệp này **sinh tự động** bởi `node scripts/third-party-notices.mjs` t�
 | aws4fetch | 1.0.20 | MIT | https://github.com/mhart/aws4fetch |
 | balanced-match | 4.0.4 | MIT | https://github.com/juliangruber/balanced-match |
 | baseline-browser-mapping | 2.11.28 | Apache-2.0 | https://github.com/web-platform-dx/baseline-browser-mapping |
-| better-auth | 1.7.9 | MIT | https://github.com/better-auth/better-auth |
-| better-call | 1.4.2 | MIT | https://github.com/better-auth/better-call |
+| better-auth | 1.7.16 | MIT | https://github.com/better-auth/better-auth |
+| better-call | 1.4.5 | MIT | https://github.com/better-auth/better-call |
 | brace-expansion | 5.0.12 | MIT | https://github.com/juliangruber/brace-expansion |
 | browserslist | 4.29.3 | MIT | browserslist/browserslist |
 | caniuse-lite | 1.0.30001816 | CC-BY-4.0 | browserslist/caniuse-lite |
@@ -53,14 +53,14 @@ Tệp này **sinh tự động** bởi `node scripts/third-party-notices.mjs` t�
 | detect-libc | 2.1.2 | Apache-2.0 | https://github.com/lovell/detect-libc |
 | electron-to-chromium | 1.5.456 | ISC | https://github.com/Kilian/electron-to-chromium |
 | escalade | 3.2.0 | MIT | lukeed/escalade |
-| glob | 14.0.2 | BlueOak-1.0.0 | git@github.com:isaacs/node-glob |
+| glob | 14.0.6 | BlueOak-1.0.0 | git@github.com:isaacs/node-glob |
 | idb | 8.0.3 | ISC | https://github.com/jakearchibald/idb |
 | jose | 6.2.12 | MIT | panva/jose |
 | kolorist | 1.8.0 | MIT | https://github.com/marvinhagemeister/kolorist |
 | kysely | 0.29.6 | MIT | https://github.com/kysely-org/kysely |
 | lru-cache | 11.5.3 | BlueOak-1.0.0 | ssh://git@github.com/isaacs/node-lru-cache |
 | luxon | 3.7.2 | MIT | https://github.com/moment/luxon |
-| minimatch | 11.0.1 | BlueOak-1.0.0 | git@github.com:isaacs/minimatch |
+| minimatch | 11.0.8 | BlueOak-1.0.0 | ssh://git@github.com/isaacs/minimatch |
 | minipass | 7.1.3 | BlueOak-1.0.0 | https://github.com/isaacs/minipass |
 | nanoid | 3.3.20 | MIT | ai/nanoid |
 | nanostores | 1.5.5 | MIT | nanostores/nanostores |
@@ -91,7 +91,7 @@ Tệp này **sinh tự động** bởi `node scripts/third-party-notices.mjs` t�
 | rou3 | 0.9.2 | MIT | h3js/rou3 |
 | rrule-temporal | 2.2.8 | MIT | https://github.com/ggaabe/rrule-temporal |
 | scheduler | 0.28.0 | MIT | https://github.com/react/react |
-| semver | 7.8.5 | ISC | https://github.com/npm/node-semver |
+| semver | 7.8.6 | ISC | https://github.com/npm/node-semver |
 | serialize-error | 13.0.2 | MIT | sindresorhus/serialize-error |
 | serwist | 9.5.13 | MIT | https://github.com/serwist/serwist |
 | set-cookie-parser | 3.1.3 | MIT | nfriedly/set-cookie-parser |
@@ -142,7 +142,7 @@ available under the Apache 2.0 license (https://github.com/puppeteer/puppeteer/b
 
 ## Văn bản giấy phép
 
-### @better-auth/core@1.7.9, @better-auth/drizzle-adapter@1.7.9, @better-auth/kysely-adapter@1.7.9, @better-auth/memory-adapter@1.7.9, @better-auth/mongo-adapter@1.7.9, @better-auth/prisma-adapter@1.7.9, @better-auth/telemetry@1.7.9, better-auth@1.7.9
+### @better-auth/core@1.7.16, @better-auth/drizzle-adapter@1.7.16, @better-auth/kysely-adapter@1.7.16, @better-auth/memory-adapter@1.7.16, @better-auth/mongo-adapter@1.7.16, @better-auth/prisma-adapter@1.7.16, @better-auth/telemetry@1.7.16, better-auth@1.7.16
 
 ```text
 The MIT License (MIT)
@@ -167,7 +167,33 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-### @better-fetch/fetch@1.3.2
+### @better-auth/utils@0.5.1
+
+```text
+MIT License
+
+Copyright (c) 2024 - present, Bereket Engida
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### @better-fetch/fetch@1.3.3
 
 ```text
 MIT License
@@ -476,7 +502,7 @@ third-party archives.
    limitations under the License.
 ```
 
-### @isaacs/nonrecursive-glob-match@1.0.3, lru-cache@11.5.3, minipass@7.1.3, path-scurry@3.0.0
+### @isaacs/nonrecursive-glob-match@1.1.9, lru-cache@11.5.3, minipass@7.1.3, path-scurry@3.0.0
 
 ```text
 # Blue Oak Model License
@@ -589,7 +615,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### @opentelemetry/api@1.9.1, @opentelemetry/semantic-conventions@1.43.0, baseline-browser-mapping@2.11.28
+### @opentelemetry/api@1.9.1, baseline-browser-mapping@2.11.28
 
 ```text
 Apache License
@@ -1338,7 +1364,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### better-call@1.4.2
+### better-call@1.4.5
 
 ```text
 MIT License
@@ -2114,7 +2140,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### glob@14.0.2
+### glob@14.0.6
 
 ```text
 All packages under `src/` are licensed according to the terms in
@@ -2283,7 +2309,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### minimatch@11.0.1
+### minimatch@11.0.8
 
 ```text
 # Blue Oak Model License
@@ -2704,7 +2730,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### semver@7.8.5
+### semver@7.8.6
 
 ```text
 The ISC License

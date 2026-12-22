@@ -79,6 +79,8 @@ hoặc custom ignore. Cùng đúng hai image ID đã qua startup/readiness, asse
 Nguồn cấu hình artifact: [Next standalone](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
 
 
+2026-12-23: gỡ ngoại lệ cuối (GHSA-mrhx-c7xc-m3w5, `zod` 3.25.76). Override `chromium-bidi` 157.0.8090-0 dùng `zod` 4 nên lockfile
+không còn `zod` 3; giữ `@lhci/cli` 0.15.1, không kéo `sentry` giấy phép FSL (D-170). Bảng dưới hiện không có mục nào.
+
 | Image / gói | Mã (mức) | Sửa ở | Hạn rà lại | Giảm nhẹ / ghi chú |
 |---|---|---|---|---|
-| Phụ thuộc dev `zod` 3.25.76 (qua `@lhci/cli` → lighthouse → puppeteer-core → chromium-bidi) | GHSA-mrhx-c7xc-m3w5 (High) | zod 4.6.6 (đổi major) | 2026-12-17 | Chỉ chạy trong job `lighthouse` của CI, không vào bundle/production; zod 4.x của dự án đã ghim 4.6.7 (override). D-167 (rà 2026-11-07): `@lhci/cli` 0.16.0 (phát hành 2026-11-02) → chromium-bidi 157 khai zod ^4.6.5 (phân giải ≥ 4.6.7 nhờ override) — D-169: nâng ngày 2026-11-17. D-170 (thử 2026-11-17): 0.16.0 bỏ zod 3 nhưng lighthouse 13.x kéo `sentry@0.49.0` (FSL-1.1-Apache-2.0, source-available) ⇒ chưa nâng; chủ dự án chọn nhận FSL (ngoại lệ + ADR) hay thay Lighthouse CI |

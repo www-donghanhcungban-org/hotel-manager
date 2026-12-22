@@ -5,7 +5,7 @@
 // Không phụ thuộc gói ngoài (job image-scan không cài pnpm): `.grype.yaml` có cấu trúc cố định nên đọc bằng bộ phân tích tối giản,
 // gặp dòng lạ thì báo lỗi thay vì đoán.
 //   node scripts/grype-ignore-check.mjs [--today YYYY-MM-DD] [--config .grype.yaml] [--sla docs/ops/VULN-SLA.md]
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMain } from "./is-main.mjs";
@@ -155,7 +155,7 @@ export function checkGrypeIgnore({ rules, sla, today }) {
   return errors;
 }
 
-function main(argv) {
+export function main(argv) {
   const arg = (name, def) => {
     const i = argv.indexOf(name);
     return i >= 0 ? argv[i + 1] : def;
@@ -163,6 +163,11 @@ function main(argv) {
   const today = arg("--today", todayUtc());
   const cfgPath = join(ROOT, arg("--config", ".grype.yaml"));
   const slaPath = join(ROOT, arg("--sla", "docs/ops/VULN-SLA.md"));
+  // Không có tệp = không có ngoại lệ nào. Chỉ áp cho đường dẫn mặc định: `--config` gõ sai vẫn đỏ.
+  if (!argv.includes("--config") && !existsSync(cfgPath)) {
+    process.stdout.write("grype-ignore-check: không có .grype.yaml, 0 luật ignore\n");
+    return 0;
+  }
   let errors;
   let count = 0;
   try {
