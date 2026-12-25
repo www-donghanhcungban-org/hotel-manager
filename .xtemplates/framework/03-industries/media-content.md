@@ -4,7 +4,7 @@ kind: industry
 slug: media-content
 prefix: IND-MEDIA
 modules: [16-compliance-privacy/*, 12-security/appsec-web, 12-security/ai-security, 12-security/logging-audit-and-incident, 08-backend/files-and-media, 08-backend/realtime-and-streaming, 08-backend/caching, 08-backend/background-jobs-and-queues, 08-backend/authn-authz, 09-database/search-and-vector, 09-database/indexing-and-query-performance, 07-frontend/performance-web-vitals, 07-frontend/rendering-and-routing, 06-design-ux/accessibility, 06-design-ux/content-and-microcopy, 13-ai-engineering/guardrails-and-safety, 18-cross-cutting/i18n-and-l10n, 15-operations/cost-management, 15-operations/observability, 17-product-project/metrics-and-analytics]
-updated: 2026-10-28
+updated: 2026-12-23
 ---
 
 # Gói ngành: Truyền thông · nội dung · xuất bản · UGC
@@ -55,7 +55,7 @@ static-site/web-app.
 | Luật Quảng cáo sửa đổi 75/2025/QH15 | 16/06/2025 · 01/01/2026 | Đ.15a người chuyển tải sản phẩm quảng cáo/người có ảnh hưởng; MXH phải có tính năng phân biệt quảng cáo | luatvietnam 404208 |
 | Luật AI 134/2025/QH15; NĐ 142/2026/NĐ-CP | 01/03/2026; 01/05/2026 | Dấu hiệu nhận biết nội dung AI (audio/ảnh/video watermark máy đọc được), nhãn deepfake; cấm thao túng | xem [`../16-compliance-privacy/ai-regulation.md`](../16-compliance-privacy/ai-regulation.md) |
 | Luật Trẻ em 102/2016/QH13; NĐ 56/2017/NĐ-CP Đ.35–36 | 01/06/2017; 01/07/2017 | Cảnh báo/gỡ nội dung gây hại; đăng thông tin riêng tư trẻ cần đồng ý cha mẹ + trẻ ≥ 7 tuổi | hethongphapluat |
-| NĐ 174/2026/NĐ-CP xử phạt BCVT-CNTT | 15/05/2026 · 01/07/2026 (thay NĐ 15/2020) | Mức phạt trang TTĐT, MXH (Đ.93 tăng so với NĐ 15/2020 Đ.99) | lsvn.vn |
+| NĐ 174/2026/NĐ-CP xử phạt BCVT-CNTT | 15/05/2026 · 01/07/2026 (bãi bỏ phần lớn NĐ 15/2020: Chương II–IV, VI, VII và một số điều, Đ.117) | Mức phạt trang TTĐT, MXH (Đ.93 tăng so với NĐ 15/2020 Đ.99) | lsvn.vn |
 
 **Quốc tế (xác minh 2026-10-13):** EU DSA Regulation (EU) 2022/2065 (áp dụng chung 17/02/2024: notice-and-action Art. 16,
 lý do quyết định Art. 17, khiếu nại nội bộ Art. 20, minh bạch đề xuất Art. 27, bảo vệ trẻ em Art. 28; VLOP từ 08/2023) ·
@@ -115,6 +115,7 @@ Directive (EU) 2019/790 (bản quyền thị trường số, Art. 17) · WCAG 2.
 - [ ] `IND-MEDIA-021` **MAY** Thuê bao/paywall: hoá đơn điện tử, huỷ dễ như đăng ký, không dark pattern. → Kiểm: test huỷ ≤ cùng số bước đăng ký; xem [`fintech.md`](fintech.md). · Nguồn: Luật BVQLNTD 19/2023/QH15
 - [ ] `IND-MEDIA-022` **SHOULD** Pipeline sinh media **trả phí** (ảnh/video/giọng qua API tính tiền) chạy validate/dry-run rẻ trước mỗi lệnh gọi trả phí; artefact ghi **sha256 đầu vào** (prompt, ảnh nguồn, tham số); đầu vào đổi → artefact đánh dấu `stale`, không xuất bản. → Kiểm: test đổi đầu vào → `stale`; log có bước validate trước lệnh trả phí. · Nguồn: `www-donghanhcungban-org/stored` 19 §1d (rà 2026-10-18)
 - [ ] `IND-MEDIA-023` **SHOULD** Nội dung có AI hỗ trợ: người kiểm sự thật mọi số liệu, trích dẫn và metadata (title, description, alt) trước khi đăng; không sinh hàng loạt trang/bài theo mẫu chỉ để xếp hạng; công bố cách dùng tự động khi hợp ngữ cảnh. → Kiểm: CMS bắt trường "người kiểm" trước publish; báo cáo số bài/ngày theo nguồn tạo có ngưỡng cảnh báo. · Nguồn: Google Search Central *Using generative AI content*; *Spam policies* — scaled content abuse
+- [ ] `IND-MEDIA-024` **MAY** Cổng xuất video/âm thanh khai loudness mục tiêu theo nền tảng phát (EBU R128 cho phát sóng; nền tảng streaming có mục tiêu riêng — tra tài liệu nền tảng, ghi ngày) và kiểm bằng công cụ đo (ffmpeg/ffprobe); đo cần công cụ ngoài, không nằm trong stdlib của khung. → Kiểm: tệp xuất có báo cáo loudness và đạt mục tiêu đã khai. · Nguồn: đề xuất của catalog stored (PLAYBOOK §6.9), chưa đối chiếu nguồn gốc; EBU R128 (EBU)
 
 ## Cổng chất lượng tương đương
 

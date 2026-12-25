@@ -3,7 +3,7 @@ title: Chiến lược kiểm thử: tháp, mức bao phủ, cổng, trách nhi�
 kind: module
 prefix: QA-STRAT
 applies_to: [all]
-updated: 2026-11-04
+updated: 2026-12-13
 ---
 
 # Chiến lược kiểm thử: tháp, mức bao phủ, cổng, trách nhiệm
@@ -100,6 +100,7 @@ Hiệu năng, bảo mật, độ tin cậy **không phải tầng của tháp**:
 - [ ] `QA-STRAT-022` **SHOULD** Tầng test chạy cho mỗi thay đổi chọn theo rủi ro thay đổi chạm (bảng "Chọn tầng theo rủi ro"), không chạy mọi tầng cho mọi PR và không bỏ tầng bắt buộc của vùng chạm auth/tiền/dữ liệu. → Kiểm: mô tả PR hoặc `PLAN.md` ghi tầng đã chọn và lý do cho thay đổi chạm vùng rủi ro; cổng PR ≤ ngân sách `QA-STRAT-010`.
 - [ ] `QA-STRAT-023` **SHOULD** Ở vùng `critical` (tiền, phân quyền, parser), người viết test độc lập với người viết code: test chấp nhận viết từ SPEC, không từ code đã có, bởi ngữ cảnh khác (vd `executor` thứ hai chỉ nhận SPEC + giao diện công khai); người điều phối giữ vai duy nhất ([`LOOP-ORCH-001`](../11-autonomous-loop/orchestration-and-subagents.md)). → Kiểm: PR vùng `critical` có test do lượt/ngữ cảnh khác với lượt viết code; mutation score vùng đó ≥ ngưỡng `QA-COV-005`. · Nguồn: arXiv 2412.14137 (bộ sinh test LLM quan sát cài đặt rồi lọc test đỏ nên khó tìm bug) — đọc tóm tắt 2026-10-17 (chưa xác minh toàn văn)
 - [ ] `QA-STRAT-024` **SHOULD** Kết quả cổng test/scan chỉ tính là đạt khi có bằng chứng đã chạy thật; dự án khai trong `PROJECT.md` (mục "Kiểm thử") với mỗi cổng: adapter + định dạng/phiên bản report, target/config, trạng thái hoàn tất, số test/thực thể đã chạy (khi định dạng hỗ trợ). Không tính là đạt: thiếu report, 0 test của suite bắt buộc, chỉ-report (`--fail-on`/ngưỡng chưa đặt), unknown/infrastructure-error (vd analysis bất đồng bộ chưa xong); parser chưa hỗ trợ thì báo "chưa kết luận", không đoán theo tên công cụ; kết quả gắn SHA/run ID. Nâng **MUST@L** khi cổng nằm trong required check. Định dạng máy đọc và lưu artefact: nhà [`BASE-GATE-014`](../01-baseline/quality-gates.md); cổng tự viết có fixture xấu: [`QA-STATIC-021`](static-analysis-and-code-quality.md). → Kiểm: `PROJECT.md` khai đủ các trường trên cho mỗi cổng; fixture report rỗng làm adapter đỏ; fixture 0 test của suite bắt buộc làm adapter đỏ; fixture thiếu target/report làm adapter đỏ; fixture trạng thái unknown báo "chưa kết luận" (không pass); kết quả lưu có SHA/run ID. · Nguồn: P1, P9; stored 29 §4–5, 30 §3–4, 31 §2.2 (chưa xác minh)
+- [ ] `QA-STRAT-025` **SHOULD** Yêu cầu `critical` (tiền, quyền ghi, provenance, phát hành, tác động ra ngoài) có bản đồ máy đọc tới mã triển khai, ID ca kiểm, loại kiểm (`máy` / `thủ công` / `máy+thủ công`) và chứng cứ gắn đúng subject (digest mã triển khai + tệp test, hoặc SHA/run ID). Bước kiểm bản đồ phải đỏ khi: ID yêu cầu trùng, treo (không có dòng định nghĩa) hoặc đã ngừng dùng; mã triển khai hay ca kiểm không tồn tại; ca bị skip; ca không chạy (thiếu bản ghi, `not_run`, `timeout`, 0 test); chứng cứ cũ (subject lệch mã hiện tại); chứng cứ review hay chữ ký tay được tính như kiểm máy (và ngược lại). Chứng cứ review chỉ thoả phần `thủ công`. Mở rộng bộ kiểm ID/mục hiện có của dự án, không dựng bộ đọc ID thứ hai. → Kiểm: fixture bản đồ có ID trùng, ID treo, ca không chạy, chứng cứ cũ, chứng cứ review đặt ở ca máy đều làm bước kiểm đỏ; bản đồ thật 0 vấn đề; mỗi bản ghi chứng cứ có subject. · Nguồn: P1; [`QA-STRAT-024`](#checklist) (chứng cứ đã chạy thật), [`QA-STRAT-012`](#checklist) (nhãn bằng chứng)
 
 ## Bẫy thường gặp
 
@@ -117,7 +118,7 @@ Hiệu năng, bảo mật, độ tin cậy **không phải tầng của tháp**:
 | Công cụ | Lệnh | Đặt ở | Ngưỡng |
 |---|---|---|---|
 | `scripts/dev-task.sh test` (đọc `xt.yaml`) | `scripts/dev-task.sh test` | pre-commit (tập `quick`) + CI (đầy đủ) | exit 0 |
-| Vitest 5.0.4 / Jest 30.5.2 / pytest 9.1.1 / `go test` (Go 1.27) / JUnit 6.1.3 | `vitest run` · `pytest -q` · `go test ./... -shuffle=on -race` · `mvn test` | CI | 0 fail |
+| Vitest 5.1.1 / Jest 30.5.2 / pytest 9.1.1 / `go test` (Go 1.27) / JUnit 6.1.3 | `vitest run` · `pytest -q` · `go test ./... -shuffle=on -race` · `mvn test` | CI | 0 fail |
 | Lint test | ESLint `eslint-plugin-vitest`/`jest` rule `no-focused-tests`, `no-disabled-tests`; `pytest --strict-markers` | CI | 0 vi phạm |
 | Shuffle/isolation | `pytest -p randomly` · `vitest --sequence.shuffle` · `go test -shuffle=on` | CI nightly | xanh |
 | Thời gian job | GitHub Actions `timeout-minutes: 15` cho job PR | CI | không timeout |
@@ -125,7 +126,7 @@ Hiệu năng, bảo mật, độ tin cậy **không phải tầng của tháp**:
 
 ## Nguồn
 
-- Phiên bản công cụ (registry, xác minh 2026-10-13): `vitest` 5.0.4, `jest` 30.5.2 (npm); `pytest` 9.1.1 (PyPI, 2026-06-19); Go 1.27 (<https://endoflife.date/api/go.json>, 2026-08-19); JUnit 6.1.3 (<https://github.com/junit-team/junit-framework/releases>, 07/08, năm không hiện).
+- Phiên bản công cụ (registry, xác minh 2026-10-13; `vitest` 2026-11-24): `vitest` 5.1.1, `jest` 30.5.2 (npm); `pytest` 9.1.1 (PyPI, 2026-06-19); Go 1.27 (<https://endoflife.date/api/go.json>, 2026-08-19); JUnit 6.1.3 (<https://github.com/junit-team/junit-framework/releases>, 07/08, năm không hiện).
 - Playwright test configuration (`forbidOnly`, `retries`, `workers`, `trace`): <https://playwright.dev/docs/test-configuration> — xác minh 2026-10-13
 - Catalog `www-donghanhcungban-org/stored` mục 07 (claim matrix, negative control, record/replay), 23 §2.5 (gate aggregator, CI advisory), 23 §3.3 (`runtime.yaml`, `ci_guard.py`) — đọc 2026-10-13; `research/2026-10-13-stored-catalog-extraction.md` §2.4, §2.7.
 - Khung cũ X-stored `quality-supplements.md` Nhóm 2 mục 4 (E2E luồng chính, dữ liệu test tất định), commit `1b80fe4`.

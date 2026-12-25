@@ -180,7 +180,7 @@ Chuẩn bị không tick được (làm kèm lát trên nếu rảnh): `docs/ops
 
 | Ngoại lệ | Nơi | Hạn | Việc |
 |---|---|---|---|
-| `@img/sharp-libvips-linux-x64` LGPL-3.0-or-later (liên kết động, qua sharp của Next) | `license-policy.json` `sbom_exceptions` (D-061) | 2026-12-31 | Duyệt hoặc thay sharp; quá hạn → `sbom` đỏ |
+| `@img/sharp-libvips-linux-x64` LGPL-3.0-or-later (liên kết động, qua sharp của Next) | `license-policy.json` `sbom_exceptions` (D-061) | 2027-06-30 | Chủ dự án duyệt và gia hạn 2026-12-23; quá hạn → `sbom` đỏ |
 | `parse-cache-control@1.0.1` giấy phép khai "BSD" (qua `@lhci/cli`, chỉ CI) | `license-policy.json` `exceptions` (D-068) | 2027-04-18 | Xác nhận khi rà giấy phép trước phát hành |
 | `.grype.yaml` 4 luật hạn 7 ngày (GO-2026-6612, GO-2026-6604 …) | D-067, `docs/ops/VULN-SLA.md` | **2026-10-25** | Có image vá thì gỡ luật; chưa có thì gia hạn ≤ 7 ngày với lý do. **Quá hạn → `image-scan` đỏ trên mọi PR; khi ruleset đã import đây là required check ⇒ chặn mọi merge** |
 | `.grype.yaml` 21 luật hạn 30 ngày (Go stdlib, zlib, npm của node) | D-067 | **2026-11-01** | như trên (≤ 30 ngày) |

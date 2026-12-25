@@ -1,52 +1,30 @@
 #!/usr/bin/env bash
-# pre-bash-guard.sh — PreToolUse hook (matcher: Bash). Ba việc, theo thứ tự:
+# pre-bash-guard.sh — PreToolUse hook (matcher: Bash|PowerShell). Ba việc, theo thứ tự:
 #  1) DENY lệnh phá huỷ / không đảo ngược và bật auto-merge của GitHub (`gh pr merge --auto`, ADR-0036) — deny chặn cả ở
 #     bypassPermissions.
 #  2) ASK (chỉ khi XT_GUARD_POLICY=strict; mặc định guard.py đổi ask nguy hiểm → deny, còn lại cho qua — ADR-0018) lệnh "hành động đối ngoại" (riêng `gh pr merge` qua `xt.py merge-check` → có thể ALLOW, ADR-0013), nới hàng rào, ghi file cổng/bí mật qua Bash (điểm dừng bắt buộc — 11-autonomous-loop).
 #  3) Khi là `git commit`: chạy cổng chất lượng qua dev-task.sh gate (gate-fast khi xt.yaml `commit_gate: fast`); đỏ → chặn (exit 2).
-# Phân tích lệnh ở guard.py; payload qua stdin. Guard hỏng: xem `broken` bên dưới.
+# Phân tích lệnh ở guard.py (nạp thêm "$(dirname "$0")/pwsh_plain.py", "$(dirname "$0")/guard_log.py"); payload qua stdin. Không xét được: `fence.sh`.
 set -uo pipefail
-. "$(dirname "$0")/_lib.sh"
-
-payload="$(cat)"
-# Lệnh merge/ghi GitHub trong payload (regex của bash, không cần grep/python3): `gh  pr merge`, `gh\tpr`, `gh pr -R o/r
-# merge` (AUD-SEC-031). JSON mã hoá tab thành `\t`.
-merge_re='gh([[:space:]]|\\t)+(pr([[:space:]]|\\t).*merge|api)'
-# `--disable-auto` (tắt auto-merge): auto-merge chỉ người bật được, máy phải tắt được (`pr next`/steward
-# `disable-auto-merge` — ADR-0036, LOOP-STOP-005) — không chặn kể cả khi guard vắng; `--auto` (bật) vẫn rơi vào chặn.
-# Chỉ đúng dạng `gh pr merge <số> --disable-auto` cả lệnh (chuỗi `--disable-auto` trong `--body` không tính — review #97).
-disable_re='"command"[[:space:]]*:[[:space:]]*"[[:space:]]*gh[[:space:]]+pr[[:space:]]+merge[[:space:]]+[0-9]+[[:space:]]+--disable-auto[[:space:]]*"'
-merge_like() { [[ $payload =~ $merge_re ]] && ! [[ $payload =~ $disable_re ]]; }
-# Không có python3 thì guard không chạy (fail-open về luồng) — riêng merge/ghi GitHub: không kiểm được ngoại lệ cứng →
-# chặn (strict: hỏi), vì settings không còn luật ask cho `gh pr merge` (ADR-0013, ADR-0019; AUD-SEC-021/045). In JSON
-# bằng printf: _lib.sh cũng cần python3.
-if ! command -v python3 >/dev/null 2>&1; then
-  if merge_like; then
-    d=deny
-    [ "${XT_GUARD_POLICY:-}" = strict ] && d=ask
-    printf '%s\n' '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "'"$d"'", "permissionDecisionReason": "Khung cần xác nhận: không có python3 nên guard không kiểm được merge/ghi GitHub"}}'
-  fi
-  exit 0
-fi
-# Hàng rào bị gỡ → chặn mọi lệnh (strict: hỏi) trừ lệnh một dòng xem/khôi phục và tắt auto-merge (AUD-SEC-019/046/108):
-# guard.py vắng/không đọc được/rỗng, hoặc không nạp được. `main()` của guard tự bắt mọi lỗi lúc chạy (fail-open về luồng,
-# ADR-0002), nên không nạp được = file hỏng; không xét trạng thái git — agent tự đổi được (D-199, D-200).
-broken() {
-  cmd="$(json_field "$payload" tool_input.command)"
-  # Khôi phục CHỈ guard.py (`git checkout -- .`/`restore .` xoá thay đổi chưa commit mà guard lành chặn — review #282
-  # lượt 6); `scripts/install.py` là đối số đầu của python3 (không `-c …`); không cờ ghi file (`--output`) — review #97.
-  restore_re='^[[:space:]]*git[[:space:]]+(checkout([[:space:]]+HEAD)?[[:space:]]+--|restore)[[:space:]]+(\./)?\.claude/hooks/guard\.py[[:space:]]*$'
-  view_re='^[[:space:]]*(git[[:space:]]+(status|diff|log|show)|ls|cat|python3[[:space:]]+([^[:space:];&|`$<>-][^[:space:];&|`$<>]*/)?scripts/install\.py|gh[[:space:]]+pr[[:space:]]+merge[[:space:]]+[0-9]+[[:space:]]+--disable-auto)([[:space:]][^;&|`$<>]*)?$'
-  [[ $cmd != *$'\n'* && $cmd != *--output* && ($cmd =~ $restore_re || $cmd =~ $view_re) ]] && exit 0
-  fence_closed "Khung cần xác nhận: .claude/hooks/guard.py $1 — hàng rào bị gỡ; khôi phục (git checkout -- .claude/hooks/guard.py hoặc install.py) rồi làm tiếp"
+fence() { # hàng rào không xét được: `fence.sh` quyết định rồi thoát (ADR-0185); tệp đó cũng thiếu thì chặn
+  . "$(dirname "$0")/fence.sh" && fence_down bash "$1"
+  echo "Hàng rào của khung hỏng và thiếu .claude/hooks/fence.sh nên lời gọi bị chặn — chạy lại install.py" >&2
+  exit 2
 }
+payload="$(cat)"
+XG_LIB=""
+. "$(dirname "$0")/_lib.sh" && [ "$XG_LIB" = 2 ] || fence lib
+command -v python3 >/dev/null 2>&1 || fence python
+# Không xét trạng thái git của guard.py: agent tự đổi được (D-199, D-200).
 g="$(dirname "$0")/guard.py"
-[ -f "$g" ] && [ -r "$g" ] && [ -s "$g" ] || broken "vắng/không đọc được/rỗng"
-if ! guard_fields bash <<<"$payload"; then # guard.py chết: merge/`gh api` chặn (AUD-HAR-040/SEC-045)
-  merge_like && fence_closed "Khung cần xác nhận: guard.py lỗi nên không kiểm được merge/ghi GitHub"
-  broken "không nạp được (file hỏng hoặc python3 không phải CPython 3.15.x; có thể sửa bằng Edit)"
-fi
+[ -f "$g" ] && [ -r "$g" ] && [ -s "$g" ] || fence guard
+guard_fields bash <<<"$payload" || fence guard
+# `main()` của guard bắt mọi lỗi lúc xét và đặt cờ này: chưa đọc được lệnh thì không phải đã cho qua.
+[ "$XG_FAILED" = true ] && fence rules
 decision="$XG_DECISION"
+# `pwsh_plain.py` vắng hay hỏng chỉ làm guard chặn nhiều hơn (ADR-0184): nói ra, cả khi lệnh được qua.
+[ "$XG_PWSH_LOST" = true ] &&
+  warn "⚠️ Hàng rào của khung thiếu .claude/hooks/pwsh_plain.py hoặc tệp đó hỏng nên lệnh PowerShell bị chặn nhiều hơn; khôi phục bằng git checkout -- .claude/hooks/pwsh_plain.py, hoặc install.py . --force-harness (ghi đè mọi tệp harness)."
 [ "$decision" = "deny" ] && pretool_decision deny "$XG_REASON"
 
 gate_config_changed() { # $1=gốc repo → 0 nếu file đổi so với HEAD (đã/chưa stage, file mới) là cấu hình cổng
@@ -54,7 +32,7 @@ gate_config_changed() { # $1=gốc repo → 0 nếu file đổi so với HEAD (�
   # `.claude/hooks/guard.py` = hàng rào: nhiều test mở nó qua đường dẫn ghép mà test-select theo lớp không thấy (#678)
   while IFS= read -r f; do
     case "$f" in
-    xt.yaml | .claude/settings.json | .claude/hooks/pre-bash-guard.sh | .claude/hooks/guard.py | scripts/dev-task.sh | \
+    xt.yaml | .claude/settings.json | .claude/hooks/pre-bash-guard.sh | .claude/hooks/guard.py | .claude/hooks/pwsh_plain.py | .claude/hooks/guard_log.py | .claude/hooks/mcp_local.py | .claude/hooks/fence.sh | scripts/dev-task.sh | \
       .xtemplates/scripts/dev-task.sh | scripts/xt.py | .xtemplates/scripts/xt.py | ruff.toml | */ruff.toml | .ruff.toml | */.ruff.toml | pyproject.toml | \
       */pyproject.toml | .coveragerc | */.coveragerc | requirements*.txt | */requirements*.txt | \
       pytest.py | conftest.py | */conftest.py | pytest.ini | .pytest.ini | pytest.toml | .pytest.toml | tox.ini | \
@@ -65,15 +43,60 @@ gate_config_changed() { # $1=gốc repo → 0 nếu file đổi so với HEAD (�
   return 1
 }
 
+# Tóm tắt log cổng ĐỎ (T-5039, LOOP-CTX-004): stderr của hook exit 2 vào NGUYÊN VĂN ngữ cảnh agent (không qua trần của
+# Bash) — từng tới 626 781 ký tự một lần, hàng chục MB ở ca xấu nhất. In: dòng bước đỏ của dev-task; khối lỗi trích được
+# (FAIL/ERROR của unittest tới dải `====`/`Ran N tests`, traceback tới dòng ngoại lệ) rồi dòng lẻ có FAIL/ERROR/error/
+# `tệp:dòng:cột:`; các dòng cuối (≤ 40). Lỗi thường nằm GIỮA output nhiều shard, đuôi chỉ còn `OK` → không đủ chỉ in đuôi.
+# Đếm BYTE dưới LC_ALL=C (≥ số ký tự) nên tổng stderr ≤ 8 000 ký tự; dòng dài cắt ở 300 byte rồi bỏ chữ cuối nếu là
+# UTF-8 nhiều byte (byte nối 0x80–0xBF + byte đầu ≥ 0xC0) để không xé đôi chữ. Chỉ dùng awk POSIX (mawk/BSD awk: không `{n,}`). XG_LOG/XG_ROOT = đường dẫn log và gốc cổng
+# mà hai dòng cuối của hook in ra — trừ vào ngân sách đuôi.
+gate_red_summary() { # $1=tệp log → stdout
+  LC_ALL=C awk '
+  function cut(s) {
+    if (length(s) <= 300) return s
+    s = substr(s, 1, 300)
+    while (s != "" && substr(s, length(s)) >= "\200" && substr(s, length(s)) < "\300") s = substr(s, 1, length(s) - 1)
+    if (substr(s, length(s)) >= "\300") s = substr(s, 1, length(s) - 1)
+    return s " [...]"
+  }
+  function add(s) { if (length(blk) + length(s) < 3000) blk = blk s "\n"; else more = 1 }
+  { l = cut($0); t[NR % 40] = l }
+  m == 1 && (/^=====+$/ || /^Ran [0-9]+ test/) { m = 0 }
+  m == 1 { if (++k <= 40) add(l); next }
+  m == 2 { if (++k <= 40) add(l); if (!/^[ \t]/) m = 0; next }
+  /^\[dev-task\].*ĐỎ/ { if (ns < 5) step = step l "\n"; ns++; next }
+  /^(FAIL|ERROR): / { m = 1; k = 1; add(l); next }
+  /^Traceback \(most recent call last\)/ { m = 2; k = 1; add(l); next }
+  /FAIL|ERROR|[Ee]rror|panic:|ĐỎ|:[0-9]+:[0-9]+: / { if (length(one) + length(l) < 1000) one = one l "\n"; else more = 1 }
+  END {
+    out = step
+    if (blk one != "") out = out "── Khối lỗi trích được:\n" blk one (more ? "[...] (còn nữa, xem log)\n" : "")
+    room = 6000 - length(ENVIRON["XG_LOG"] ENVIRON["XG_ROOT"]) - length(out)
+    tl = ""; n = 0
+    for (i = NR; i > NR - 40 && i > 0; i--) {
+      if (length(tl) + length(t[i % 40]) + 1 > room) break
+      tl = t[i % 40] "\n" tl; n++
+    }
+    printf "%s── %d dòng cuối của log:\n%s", out, n, tl
+  }' "$1"
+}
+
 # Thư mục git của toplevel $1 (`--git-dir`|`--git-common-dir`), đường dẫn vật lý. Chạy được ở mọi git có worktree
 # (2.5+): không dùng `--path-format` (2.31) hay `--absolute-git-dir` (2.13) — git cũ in nguyên cờ lạ ra stdout thành
 # "đường dẫn" rác; đường tương đối git in ra tính theo thư mục chạy ($1). Không đọc được → 1, không in gì.
 git_dir_of() { # $1=toplevel (vật lý) $2=--git-dir|--git-common-dir
   local d
   d="$(cd -P -- "$1" 2>/dev/null && git rev-parse "$2" 2>/dev/null)" && [ -n "$d" ] || return 1
-  case "$d" in /*) ;; *) d="$1/$d" ;; esac
-  (cd -P -- "$d" 2>/dev/null && pwd -P)
+  is_abs "$d" || d="$1/$d"
+  phys "$d"
 }
+
+# T-5219 (AUD-HAR-621): mọi phép so đường dẫn ở nhánh commit so DẠNG VẬT LÝ (`pwd -P`), không so chuỗi git in ra.
+# Windows Git Bash: git in `C:/x` (cả `--git-dir`, tệp `gitdir` của worktree), `pwd -P` in `/c/x`, CLAUDE_PROJECT_DIR có thể
+# là `C:\x` — so chuỗi thì checkout chính thành "repo ngoài dự án" và cổng bị bỏ lặng lẽ. `cd -P` của Git Bash nhận cả
+# `C:/x`, `c:\x`, `/c/x`; trên POSIX gộp symlink và `/` cuối. Không vào được thư mục → 1, không in gì.
+phys() { [ -n "$1" ] && (cd -P -- "$1" 2>/dev/null && pwd -P); }
+is_abs() { case "$1" in /* | [A-Za-z]:[/\\]*) return 0 ;; esac; return 1; }
 
 # Worktree của CHÍNH repo dự án (AUD-HAR-442): in gốc cổng trên worktree = `$1/<tiền tố của gốc dự án trong repo>`
 # (monorepo `apps/web` → `<worktree>/apps/web`). 1 = repo khác (hoặc dự án không có trên worktree) → luật cũ; 2 = git
@@ -87,7 +110,7 @@ git_dir_of() { # $1=toplevel (vật lý) $2=--git-dir|--git-common-dir
 # (hiếm) → luật cũ.
 same_repo_root() { # $1=gốc repo nhận commit (vật lý) $2=gốc dự án (vật lý)
   local xtop c1 c2 gd p="" pre r
-  xtop="$(git -C "$2" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$xtop" ] || return 2
+  xtop="$(phys "$(git -C "$2" rev-parse --show-toplevel 2>/dev/null)")" || return 2
   c1="$(git_dir_of "$1" --git-common-dir)" && c2="$(git_dir_of "$xtop" --git-common-dir)" || return 2
   gd="$(git_dir_of "$1" --git-dir)" || return 2
   [ "$c1" = "$c2" ] && [ ! -L "$1/.git" ] || return 1
@@ -98,7 +121,7 @@ same_repo_root() { # $1=gốc repo nhận commit (vật lý) $2=gốc dự án (
     # `read` trả 1 khi tệp thiếu xuống dòng cuối dù đã đọc được dòng (review #680 R2-2)
     [ -f "$1/.git" ] && [ "${gd%/*}" = "$c1/worktrees" ] && [ -f "$gd/gitdir" ] &&
       { IFS= read -r p || [ -n "$p" ]; } <"$gd/gitdir" || return 1
-    case "$p" in /*) ;; *) p="$gd/$p" ;; esac # `worktree.useRelativePaths` (git 2.48): tương đối theo gitdir
+    is_abs "$p" || p="$gd/$p" # `worktree.useRelativePaths` (git 2.48): tương đối theo gitdir; Windows: `C:/…/.git`
     # thư mục cha chuẩn hoá vật lý (macOS /var → /private/var); thành phần cuối so theo TÊN, tệp thật đã kiểm ở trên
     [ "${p##*/}" = .git ] && [ "$(cd -P -- "${p%/*}" 2>/dev/null && pwd -P)" = "$1" ] || return 1
   fi
@@ -121,8 +144,17 @@ if [ "$XG_COMMIT" = "true" ] && { [ "$XG_NO_VERIFY" != "true" ] || [ "${XT_GUARD
   cdir="$XG_COMMIT_DIR"
   top=""
   [ -n "$cdir" ] && top="$(git -C "$cdir" rev-parse --show-toplevel 2>/dev/null)"
-  # git trả đường dẫn vật lý; gốc dự án có thể đi qua symlink (macOS: /var → /private/var) → so theo `pwd -P`.
-  xroot="$(cd "$XT_ROOT" 2>/dev/null && pwd -P)" || xroot="$XT_ROOT"
+  # Cả hai phía về dạng vật lý (`phys`, T-5219): gốc dự án qua symlink (macOS /var → /private/var), Git Bash `C:/x` ≠ `/c/x`.
+  # Không chuẩn hoá được → giữ chuỗi cũ (luật cũ, không chặn — fail-open về luồng) nhưng NÓI RA: so chuỗi có thể nhầm
+  # checkout chính thành repo khác và bỏ cổng.
+  xroot="$(phys "$XT_ROOT")" || {
+    xroot="$XT_ROOT"
+    warn "⚠️ Không chuẩn hoá được đường dẫn gốc dự án ($XT_ROOT) — có thể nhận nhầm repo nhận commit, cổng commit KHÔNG chạy nếu nhầm; chạy cổng (dev-task.sh gate) trước khi đẩy."
+  }
+  if [ -n "$top" ]; then
+    ptop="$(phys "$top")" && top="$ptop" ||
+      warn "⚠️ Không chuẩn hoá được đường dẫn repo nhận commit ($top, git in ra) — nếu đây là dự án thì cổng commit KHÔNG chạy cho commit này; chạy cổng (dev-task.sh gate) trước khi đẩy."
+  fi
   # Worktree của CHÍNH repo (`.claude/worktrees/<tên>` dưới gốc, hay ngoài gốc; cả checkout chính khi phiên mở trong
   # worktree) là mã của dự án, không phải repo khác → cổng chạy trên CHÍNH worktree: tệp đổi, xt.yaml, `commit_gate`,
   # `gate_config_changed` theo cây đó, và dev-task.sh của worktree (vòng `gate` dưới đây tìm ở `$groot` trước). Lý do
@@ -140,7 +172,7 @@ if [ "$XG_COMMIT" = "true" ] && { [ "$XG_NO_VERIFY" != "true" ] || [ "${XT_GUARD
     # Không xác định được mà trông như worktree (`.git` là TỆP): luật cũ (không chạy cổng) — nói ra, không lặng lẽ bỏ
     # cổng; không chặn (fail-open về luồng, ADR-0002).
     if [ "$wrc" = 2 ] && [ -f "$top/.git" ]; then
-      echo "⚠️ Không xác định được $top có phải worktree của chính dự án không (git không trả lời) — cổng commit KHÔNG chạy cho commit này; chạy cổng (dev-task.sh gate) ở đó trước khi đẩy." >&2
+      warn "⚠️ Không xác định được $top có phải worktree của chính dự án không (git không trả lời) — cổng commit KHÔNG chạy cho commit này; chạy cổng (dev-task.sh gate) ở đó trước khi đẩy."
     fi
     case "$top/" in
     "$xroot"/*)
@@ -186,9 +218,33 @@ if [ "$XG_COMMIT" = "true" ] && { [ "$XG_NO_VERIFY" != "true" ] || [ "${XT_GUARD
     elif [ "$task" = "gate-fast" ]; then
       echo "⚡ Commit nhanh (commit_gate: fast): format/lint/typecheck + test liên quan file đổi; cổng đầy đủ (scripts/dev-task.sh gate) chạy ở CI." >&2
     fi
-    # stdout của cổng sang stderr: stdout của hook chỉ được chứa JSON quyết định.
-    if ! CLAUDE_PROJECT_DIR="$groot" "$gate" "$task" >&2; then
+    # T-4013 (AUD-HAR-443, D-518): guard khẳng định cả lệnh là `git commit` đứng một mình → tệp chưa track không vào được
+    # commit, bỏ khỏi tập tệp đổi của gate-fast. Mọi ca khác (`git add -A && git commit`…) giữ cách thận trọng cũ.
+    if [ "$XG_COMMIT_ALONE" = "true" ]; then export XT_CHANGED_TRACKED_ONLY=1; else unset XT_CHANGED_TRACKED_ONLY; fi
+    # stdout của cổng không ra stdout của hook: stdout của hook chỉ được chứa JSON quyết định. T-5039 (LOOP-CTX-004): gom
+    # stdout+stderr của cổng (đúng thứ tự) vào log trong THƯ MỤC GIT của repo nhận commit — không bao giờ bị commit, không
+    # phụ thuộc .gitignore của đích; log thô chưa che bí mật nên không đặt ở cây làm việc. mktemp (quyền 600) mỗi lần chạy
+    # rồi đổi tên thành `xt-commit-gate.log`: hai commit đồng thời không đọc lẫn log của nhau. Exit code lấy NGAY sau cổng,
+    # trước mọi bước tóm tắt/đổi tên. Xanh: in lại cả log như cũ (stderr của exit 0 không vào ngữ cảnh). Đỏ: chỉ tóm tắt
+    # (gate_red_summary) + đường dẫn log. Không tạo được log (không phải repo git, thư mục git chỉ đọc, đĩa đầy): hành vi cũ
+    # — cả output ra stderr — và vẫn chặn khi đỏ (fail-closed, ADR-0002).
+    glog="" gtmp=""
+    gd="$(git_dir_of "$groot" --git-dir)" && gtmp="$(mktemp "$gd/xt-commit-gate.XXXXXX" 2>/dev/null)" || gtmp=""
+    if [ -z "$gtmp" ]; then
+      CLAUDE_PROJECT_DIR="$groot" "$gate" "$task" >&2
+      grc=$?
+    else
+      # `>>` (O_APPEND), không `>`: tiến trình con mở lại luồng thành mô tả tệp riêng (offset riêng) thì `>` ghi đè lên
+      # nhau — đo 2/20 lần mất ~60 KB stdout của dev-task; O_APPEND luôn ghi vào cuối (0/20).
+      CLAUDE_PROJECT_DIR="$groot" "$gate" "$task" >>"$gtmp" 2>&1
+      grc=$?
+      glog="$gd/xt-commit-gate.log"
+      if [ "$grc" = 0 ]; then cat -- "$gtmp" >&2; else XG_LOG="$glog" XG_ROOT="$groot" gate_red_summary "$gtmp" >&2; fi
+      { [ ! -d "$glog" ] && mv -f -- "$gtmp" "$glog"; } 2>/dev/null || glog="$gtmp"
+    fi
+    if [ "$grc" != 0 ]; then
       echo "❌ Cổng trước commit ĐỎ ($task: build/typecheck/lint/test) ở $groot. CẢ lệnh chưa chạy (kể cả phần trước \`git commit\`). Sửa rồi commit lại." >&2
+      [ -n "$glog" ] && echo "📄 Log đầy đủ của cổng (stdout+stderr, chưa cắt): $glog — đọc có chọn lọc (grep/sed -n), không đổ cả tệp." >&2
       exit 2
     fi
   fi
@@ -202,4 +258,4 @@ fi
 [ "$decision" = "ask" ] && pretool_decision ask "$XG_REASON"
 # allow chỉ do guard.py trả cho `gh pr merge` đứng một mình đã qua `xt.py merge-check` (ADR-0013).
 [ "$decision" = "allow" ] && pretool_decision allow "$XG_REASON"
-exit 0
+pretool_pass
